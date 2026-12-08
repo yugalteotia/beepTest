@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fresher Job Feed</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f5f5f5; color: #222; }
+  h1 { font-size: 1.4rem; margin: 0 0 12px; }
+  .controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  select, input { font-size: 16px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; width: 100%; box-sizing: border-box; }
+  .card { background: #fff; border-radius: 8px; padding: 12px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .card h2 { font-size: 1rem; margin: 0 0 4px; }
+  .meta { font-size: .85rem; color: #555; }
+  a { color: #0645ad; }
+  .empty { color: #777; }
+</style>
+</head>
+<body>
+<h1>Fresher jobs</h1>
+<div class="controls">
+  <select id="city"><option value="">All cities</option></select>
+  <input id="q" type="search" placeholder="Search role, e.g. analyst">
+</div>
+<div id="results"></div>
+<script>
+const cityEl = document.getElementById("city");
+const qEl = document.getElementById("q");
+const resultsEl = document.getElementById("results");
+let timer;
+let cityLoaded = false;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function fillCities(jobs) {
+  if (cityLoaded) return;
+  const cities = [...new Set(jobs.map(j => j.city))].sort();
+  cities.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c;
+    o.textContent = c;
+    cityEl.appendChild(o);
+  });
+  cityLoaded = true;
+}
+
+function render(jobs) {
+  if (!jobs.length) {
+    resultsEl.innerHTML = "<p class='empty'>No matching jobs.</p>";
+    return;
+  }
+  resultsEl.innerHTML = jobs.map(j => `
+    <div class="card">
+      <h2>${esc(j.title)}</h2>
+      <div class="meta">${esc(j.company)} · ${esc(j.city)} · ${esc(j.experience)}</div>
+      <div class="meta">Posted ${esc(j.posted_on)}</div>
+      <p><a href="${esc(j.url)}" target="_blank" rel="noopener">View job</a></p>
+    </div>`).join("");
+}
+
+async function load() {
+  const params = new URLSearchParams();
+  if (cityEl.value) params.set("city", cityEl.value);
+  if (qEl.value.trim()) params.set("q", qEl.value.trim());
+  resultsEl.innerHTML = "<p class='empty'>Loading...</p>";
+  try {
+    const res = await fetch("/jobs?" + params.toString());
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const jobs = await res.json();
+    fillCities(jobs);
+    render(jobs);
+  } catch (e) {
+    resultsEl.innerHTML = "<p class='empty'>Could not load jobs. Try again.</p>";
+  }
+}
+
+cityEl.addEventListener("change", load);
+qEl.addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(load, 300);
+});
+load();
+</script>
+</body>
+</html>
