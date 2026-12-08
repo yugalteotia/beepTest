@@ -4,3 +4,4 @@ Added app.py: GET /jobs (Flask), run locally with python app.py; pytest.ini; req
 Judgment call: posts with a 1-year minimum count as fresher, per the existing docstring.
 Limitation: dedupe matches company+title+city and does not compare URLs.
 Deployed on Vercel: https://beep-test-lemon.vercel.app/
+Frontend: single page at / (index.html) with city filter and search, served by the same Flask app.
