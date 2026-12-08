@@ -3,4 +3,4 @@ Changed (jobfeed/feed.py): case-insensitive city alias and dedupe; min_years tak
 Added app.py: GET /jobs (Flask), run locally with python app.py; pytest.ini; requirements.txt.
 Judgment call: posts with a 1-year minimum count as fresher, per the existing docstring.
 Limitation: dedupe matches company+title+city and does not compare URLs.
-Not done: frontend track, deployment.
+Deployed on Vercel: https://beep-test-lemon.vercel.app/
